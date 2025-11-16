@@ -10,13 +10,18 @@ from wtforms import StringField, PasswordField, SubmitField, FileField
 from wtforms.validators import DataRequired
 from pymongo import MongoClient
 import secrets
+from logger import setup_logger
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 app.config['SECRET_KEY'] = secrets.token_hex(16)
 app.config['UPLOAD_FOLDER'] = 'images'
 
+# Set up logger
+logger = setup_logger()
+
 # MongoDB setup
-client = MongoClient('mongodb://localhost:27017/')
+mongo_url = os.environ.get('MONGO_URL', 'mongodb://localhost:27017/')
+client = MongoClient(mongo_url)
 db = client['sentinel_db']
 
 # Flask-Login setup
@@ -115,7 +120,7 @@ def markAttendance(name):
 @login_required
 def index():
     """Serves the main HTML page."""
-    return render_template('index.html')
+    return send_from_directory('.', 'frontend.html')
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -277,9 +282,17 @@ def recognize_face():
 
     return jsonify({'faces': recognized_faces})
 
+@app.route('/welcome', methods=['GET'])
+def welcome():
+    """
+    Returns a welcome message
+    """
+    logger.info(f"Request received: {request.method} {request.path}")
+    return jsonify({'message': 'Welcome to the Flask API Service!'})
+
 if __name__ == '__main__':
     # Create the images folder if it doesn't exist
     if not os.path.exists(path):
         os.makedirs(path)
         print(f"Created '{path}' directory. Add your .jpg images here.")
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000)), debug=False)

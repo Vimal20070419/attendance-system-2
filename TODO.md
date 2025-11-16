@@ -1,5 +1,4 @@
-- Update templates/dashboard.html: Replace top navbar with left sidebar ✓
-- Update templates/students.html: Replace top navbar with left sidebar ✓
-- Update templates/classes.html: Replace top navbar with left sidebar ✓
-- Update templates/attendance.html: Replace top navbar with left sidebar ✓
-- Update templates/training.html: Replace top navbar with left sidebar ✓
+# TODO: Update .gitignore to make it perfect
+
+- [x] Add .env.local, .env.production, .env.staging to the Environments section in .gitignore
+- [x] Add .netlify/ to the IDE section in .gitignore
