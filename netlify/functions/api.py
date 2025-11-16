@@ -12,7 +12,7 @@ app = Flask(__name__)
 CORS(app)
 
 # MongoDB connection
-client = MongoClient(os.environ.get('MONGODB_URI', 'mongodb://localhost:27017/'))
+client = MongoClient(os.environ.get('MONGODB_URI', 'mongodb+srv://your-mongodb-atlas-connection-string'))
 db = client['attendance_system']
 
 # Load known faces
