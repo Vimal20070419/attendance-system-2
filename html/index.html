@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition Attendance</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f0f0f0;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        #container {
+            position: relative;
+            width: 640px;
+            height: 480px;
+            border: 2px solid #333;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        #log {
+            margin-top: 20px;
+            width: 640px;
+        }
+
+        #log h2 {
+            text-align: center;
+        }
+
+        #log ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        #log li {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 8px;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        #log li.marked {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Face Recognition Attendance System</h1>
+    <div id="container">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="canvas"></canvas>
+    </div>
+    <div id="log">
+        <h2>Attendance Log</h2>
+        <ul id="attendance-list">
+        </ul>
+    </div>
+
+    <script defer src="/static/script.js"></script>
+</body>
+
+</html>

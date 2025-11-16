@@ -1,0 +1,5 @@
+- Update templates/dashboard.html: Replace top navbar with left sidebar ✓
+- Update templates/students.html: Replace top navbar with left sidebar ✓
+- Update templates/classes.html: Replace top navbar with left sidebar ✓
+- Update templates/attendance.html: Replace top navbar with left sidebar ✓
+- Update templates/training.html: Replace top navbar with left sidebar ✓

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 250px;
+            background-color: #007bff;
+            color: white;
+            transform: translateX(-250px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar.show {
+            transform: translateX(0);
+        }
+
+        .sidebar .navbar-brand {
+            padding: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .sidebar .nav-link {
+            color: white !important;
+            padding: 0.75rem 1rem;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .main-content {
+            margin-left: 0;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.shifted {
+            margin-left: 250px;
+        }
+
+        .toggle-btn {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1010;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+                transform: translateX(-200px);
+            }
+
+            .main-content.shifted {
+                margin-left: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <button class="toggle-btn" id="sidebarToggle">☰</button>
+    <nav class="sidebar" id="sidebar">
+        <a class="navbar-brand" href="#">Sentinel</a>
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('students') }}">Students</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('classes') }}">Classes</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('attendance') }}">Attendance</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('training') }}">Training</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="main-content" id="mainContent">
+        <div class="container mt-4">
+            <h1 class="text-center text-primary">Students</h1>
+            {% for message in get_flashed_messages() %}
+            <div class="alert alert-success">{{ message }}</div>
+            {% endfor %}
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card shadow">
+                        <div class="card-header">
+                            <h5>Add Student</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST">
+                                {{ form.hidden_tag() }}
+                                <div class="mb-3">
+                                    {{ form.name.label(class="form-label") }}
+                                    {{ form.name(class="form-control") }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form.student_id.label(class="form-label") }}
+                                    {{ form.student_id(class="form-control") }}
+                                </div>
+                                <div class="mb-3">
+                                    {{ form.class_name.label(class="form-label") }}
+                                    {{ form.class_name(class="form-control") }}
+                                </div>
+                                <button type="submit" class="btn btn-primary">Add Student</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow">
+                        <div class="card-header">
+                            <h5>Student List</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group">
+                                {% for student in students %}
+                                <li class="list-group-item">{{ student.name }} (ID: {{ student.student_id }}, Class: {{
+                                    student.class_name }})</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const toggleBtn = document.getElementById('sidebarToggle');
+
+            toggleBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+                mainContent.classList.toggle('shifted');
+            });
+        </script>
+</body>
+
+</html>

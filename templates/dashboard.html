@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 250px;
+            background-color: #007bff;
+            color: white;
+            transform: translateX(-250px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar.show {
+            transform: translateX(0);
+        }
+
+        .sidebar .navbar-brand {
+            padding: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .sidebar .nav-link {
+            color: white !important;
+            padding: 0.75rem 1rem;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .main-content {
+            margin-left: 0;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.shifted {
+            margin-left: 250px;
+        }
+
+        .toggle-btn {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1010;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+                transform: translateX(-200px);
+            }
+
+            .main-content.shifted {
+                margin-left: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <button class="toggle-btn" id="sidebarToggle">☰</button>
+    <nav class="sidebar" id="sidebar">
+        <a class="navbar-brand" href="#">Sentinel</a>
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('dashboard') }}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('students') }}">Students</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('classes') }}">Classes</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('attendance') }}">Attendance</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('training') }}">Training</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="main-content" id="mainContent">
+        <div class="container mt-4">
+            <h1 class="text-center text-primary">Dashboard</h1>
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card text-center shadow">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Students</h5>
+                            <p class="card-text display-4">{{ total_students }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center shadow">
+                        <div class="card-body">
+                            <h5 class="card-title">Today's Attendance</h5>
+                            <p class="card-text display-4">{{ today_attendance }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center shadow">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Classes</h5>
+                            <p class="card-text display-4">{{ total_classes }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card shadow">
+                        <div class="card-body">
+                            <h5 class="card-title">Quick Actions</h5>
+                            <a href="{{ url_for('students') }}" class="btn btn-primary me-2">Manage Students</a>
+                            <a href="{{ url_for('classes') }}" class="btn btn-secondary me-2">Manage Classes</a>
+                            <a href="{{ url_for('training') }}" class="btn btn-success">Train New Faces</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow">
+                        <div class="card-body">
+                            <h5 class="card-title">Mark Attendance</h5>
+                            <button id="startCameraBtn" class="btn btn-info me-2">Start Camera</button>
+                            <button id="stopCameraBtn" class="btn btn-danger" disabled>Stop Camera</button>
+                            <div id="videoContainer" class="mt-3" style="display: none;">
+                                <video id="video" width="100%" height="auto" autoplay></video>
+                                <canvas id="canvas" style="display: none;"></canvas>
+                            </div>
+                            <div id="message" class="mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const toggleBtn = document.getElementById('sidebarToggle');
+
+            toggleBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+                mainContent.classList.toggle('shifted');
+            });
+
+            // Attendance camera functionality
+            const startCameraBtn = document.getElementById('startCameraBtn');
+            const stopCameraBtn = document.getElementById('stopCameraBtn');
+            const videoContainer = document.getElementById('videoContainer');
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const messageDiv = document.getElementById('message');
+
+            let stream;
+            let intervalId;
+
+            startCameraBtn.addEventListener('click', async () => {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    video.srcObject = stream;
+                    videoContainer.style.display = 'block';
+                    startCameraBtn.disabled = true;
+                    stopCameraBtn.disabled = false;
+                    messageDiv.innerHTML = '<div class="alert alert-info">Camera started. Detecting faces...</div>';
+
+                    // Start face recognition
+                    intervalId = setInterval(async () => {
+                        if (video.readyState < 2) return;
+
+                        canvas.width = video.videoWidth;
+                        canvas.height = video.videoHeight;
+                        const context = canvas.getContext('2d');
+                        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                        canvas.toBlob(async (blob) => {
+                            const formData = new FormData();
+                            formData.append('image', blob);
+
+                            try {
+                                const response = await fetch('/recognize', {
+                                    method: 'POST',
+                                    body: JSON.stringify({ image: Array.from(new Uint8Array(await blob.arrayBuffer())) }),
+                                    headers: { 'Content-Type': 'application/json' }
+                                });
+                                const result = await response.json();
+
+                                if (result.faces && result.faces.length > 0) {
+                                    let msg = '<div class="alert alert-success">Recognized faces:<br>';
+                                    result.faces.forEach(face => {
+                                        msg += `${face.name} - Attendance ${face.marked ? 'marked' : 'already marked'}<br>`;
+                                    });
+                                    msg += '</div>';
+                                    messageDiv.innerHTML = msg;
+                                } else {
+                                    messageDiv.innerHTML = '<div class="alert alert-warning">No faces recognized.</div>';
+                                }
+                            } catch (error) {
+                                messageDiv.innerHTML = '<div class="alert alert-danger">Error recognizing faces.</div>';
+                            }
+                        }, 'image/jpeg');
+                    }, 2000); // Check every 2 seconds
+                } catch (err) {
+                    messageDiv.innerHTML = '<div class="alert alert-danger">Error accessing camera: ' + err.message + '</div>';
+                }
+            });
+
+            stopCameraBtn.addEventListener('click', () => {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    video.srcObject = null;
+                }
+                videoContainer.style.display = 'none';
+                startCameraBtn.disabled = false;
+                stopCameraBtn.disabled = true;
+                messageDiv.innerHTML = '<div class="alert alert-info">Camera stopped.</div>';
+                clearInterval(intervalId);
+            });
+        </script>
+</body>
+
+</html>
